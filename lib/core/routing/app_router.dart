@@ -1,3 +1,4 @@
+import 'package:exams/features/results/domain/entities/exam_result_entity.dart';
 import 'package:exams/features/auth/presentation/reset_password/pages/reset_password_page.dart';
 import 'package:exams/features/exam/domain/entities/exam_entity.dart';
 import 'package:exams/features/exam/domain/entities/subject_entity.dart';
@@ -9,10 +10,8 @@ import 'package:exams/features/exam/presentation/pages/subject_details_page.dart
 import 'package:exams/features/exam/presentation/pages/taps/explore_page.dart';
 import 'package:exams/features/profile/presentation/pages/profile_page.dart';
 import 'package:exams/features/results/presentation/pages/answers_page.dart';
-import 'package:exams/features/results/presentation/pages/results_page.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-
 import '../../core/di/di.dart';
 import '../../features/auth/presentation/forgot_password/pages/forget_password_page.dart';
 import '../../features/auth/presentation/login/pages/login_page.dart';
@@ -20,7 +19,8 @@ import '../../features/auth/presentation/signup/pages/signup_page.dart';
 import '../../features/exam/presentation/pages/exam_score_page.dart';
 import '../../features/auth/presentation/verify_code/pages/verification_code_page.dart';
 import '../../features/exam/presentation/pages/exam_session_page.dart';
-import '../arguments/exam_score_args.dart';
+import '../../features/exam/presentation/pages/taps/results_page.dart';
+import '../../features/results/presentation/cubit/exam_result_cubit.dart';
 import 'route_names.dart';
 import 'route_paths.dart';
 
@@ -54,13 +54,6 @@ GoRouter appRouter(String initialLocation) {
         builder: (_, __) => const ResetPasswordPage(),
       ),
       GoRoute(
-        path: RoutePaths.subjectDetails,
-        builder: (context, state) {
-          final subject = state.extra as SubjectEntity;
-          return SubjectDetailsPage(subject: subject);
-        },
-      ),
-      GoRoute(
         name: RouteNames.examDetails,
         path: RoutePaths.examDetails,
         builder: (context, state) {
@@ -73,20 +66,22 @@ GoRouter appRouter(String initialLocation) {
         path: RoutePaths.examSession,
         builder: (context, state) {
           final exam = state.extra as ExamEntity;
-          return BlocProvider(
-            create: (context) => getIt<ExamsCubit>()..doEvent(GetQuestionsByExamsEvent(exam.id)),
+          return MultiBlocProvider(
+            providers: [
+              BlocProvider(create: (context) => getIt<ExamsCubit>()..doEvent(GetQuestionsByExamsEvent(exam.id))),
+              BlocProvider(create: (context) => getIt<ExamResultCubit>())
+            ],
             child: ExamSessionPage(exam: exam),
           );
         },
       ),
       GoRoute(
-        name: RouteNames.examScore,
         path: RoutePaths.examScore,
         builder: (context, state) {
-          final args = state.extra as ExamScoreArgs;
+          final result = state.extra as ExamResultEntity;
+
           return ExamScorePage(
-            questions: args.questions,
-            selectedAnswers: args.selectedAnswers,
+            result: result,
           );
         },
       ),
@@ -94,7 +89,10 @@ GoRouter appRouter(String initialLocation) {
         name: RouteNames.answers,
         path: RoutePaths.answers,
         builder: (context, state) {
-          return AnswersPage();
+          final args = state.extra as ExamResultEntity;
+          return AnswersPage(
+            result: args,
+          );
         },
       ),
       GoRoute(
@@ -121,7 +119,9 @@ GoRouter appRouter(String initialLocation) {
           ),
           GoRoute(
             path: RoutePaths.results,
-            builder: (_, __) => const ResultsPage(),
+            builder: (context, state) {
+              return ResultsPage();
+            }
           ),
           GoRoute(
             path: RoutePaths.profile,
