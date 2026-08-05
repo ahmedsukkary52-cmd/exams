@@ -18,6 +18,7 @@ class AppTextFormField extends StatefulWidget {
     this.readOnly = false,
     this.maxLines = 1,
     this.onTap,
+    this.initialValue,
   });
 
   final String label;
@@ -33,6 +34,7 @@ class AppTextFormField extends StatefulWidget {
   final bool readOnly;
 
   final int maxLines;
+  final String? initialValue;
 
   final Widget? prefixIcon;
   final Widget? suffixIcon;
@@ -56,6 +58,7 @@ class _AppTextFormFieldState extends State<AppTextFormField> {
   @override
   Widget build(BuildContext context) {
     return TextFormField(
+      initialValue: widget.initialValue,
       cursorColor: ThemeApp.colors.blackColor,
       controller: widget.controller,
       validator: widget.validator,

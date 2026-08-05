@@ -63,7 +63,7 @@ class _LoginPageState extends State<LoginPage> {
         listener: (context, state) {
           switch (state.auth.status) {
             case ResourceStatus.success:
-              context.goNamed(RouteNames.explore);
+              context.push(RouteNames.explore);
               break;
             case ResourceStatus.error:
               ScaffoldMessenger.of(context).showSnackBar(
@@ -166,8 +166,7 @@ class _LoginPageState extends State<LoginPage> {
                                 text: "Sign Up",
                                 style: ThemeApp.text.medium16blue,
                                 recognizer: TapGestureRecognizer()
-                                  ..onTap = () =>
-                                      context.go(RouteNames.explore),
+                                  ..onTap = () => context.go(RouteNames.signup),
                               ),
                             ],
                           ),

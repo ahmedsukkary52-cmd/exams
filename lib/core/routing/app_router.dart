@@ -17,8 +17,8 @@ import '../../core/di/di.dart';
 import '../../features/auth/presentation/forgot_password/pages/forget_password_page.dart';
 import '../../features/auth/presentation/login/pages/login_page.dart';
 import '../../features/auth/presentation/signup/pages/signup_page.dart';
-import '../../features/exam/presentation/pages/exam_score_page.dart';
 import '../../features/auth/presentation/verify_code/pages/verification_code_page.dart';
+import '../../features/exam/presentation/pages/exam_score_page.dart';
 import '../../features/exam/presentation/pages/exam_session_page.dart';
 import '../arguments/exam_score_args.dart';
 import 'route_names.dart';
@@ -116,14 +116,17 @@ GoRouter appRouter(String initialLocation) {
         },
         routes: [
           GoRoute(
+            name: RouteNames.explore,
             path: RoutePaths.explore,
             builder: (_, __) => const ExplorePage(),
           ),
           GoRoute(
+            name: RouteNames.results,
             path: RoutePaths.results,
             builder: (_, __) => const ResultsPage(),
           ),
           GoRoute(
+            name: RouteNames.profile,
             path: RoutePaths.profile,
             builder: (_, __) => const ProfilePage(),
           ),
