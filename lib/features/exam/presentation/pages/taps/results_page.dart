@@ -18,7 +18,8 @@ class ResultsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => getIt<ExamResultCubit>()..doEvent(const LoadHistoryEvent()),
+      create: (_) =>
+          getIt<ExamResultCubit>()..doEvent(const LoadHistoryEvent()),
       child: const _ResultsView(),
     );
   }
@@ -36,53 +37,30 @@ class _ResultsView extends StatelessWidget {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         automaticallyImplyLeading: false,
-        title: Text(
-          'Results',
-          style: ThemeApp.text.medium20black,
-        ),
+        title: Text('Results', style: ThemeApp.text.medium20black),
       ),
       body: BlocBuilder<ExamResultCubit, ExamResultState>(
         builder: (context, state) {
           if (state.isLoading) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (state.history.isEmpty) {
             return Center(
-              child: Text(
-                'No Results Yet',
-                style: ThemeApp.text.medium18black,
-              ),
+              child: Text('No Results Yet', style: ThemeApp.text.medium18black),
             );
           }
-
 
           return ListView.separated(
             padding: EdgeInsets.all(16.w),
             itemCount: state.history.length,
             separatorBuilder: (_, __) => SizedBox(height: 16.h),
             itemBuilder: (context, index) {
-              final result = state.history[index];
+              final item = state.history[index];
+
+              final result = item.result;
 
               final exam = result.questions.first.exam;
-
-              int correct = 0;
-
-              for (final question in result.questions) {
-                final selected = result.selectedAnswers[question.id] ?? <String>{};
-
-                final correctAnswers = question.correct
-                    .split(',')
-                    .map((e) => e.trim())
-                    .toSet();
-
-                if (selected.length == correctAnswers.length &&
-                    selected.containsAll(correctAnswers)) {
-                  correct++;
-                }
-              }
 
               return Dismissible(
                 key: ValueKey(result.attemptId),
@@ -95,37 +73,31 @@ class _ResultsView extends StatelessWidget {
                     color: Colors.red,
                     borderRadius: BorderRadius.circular(16.r),
                   ),
-                  child: const Icon(
-                    Icons.delete,
-                    color: Colors.white,
-                  ),
+                  child: const Icon(Icons.delete, color: Colors.white),
                 ),
 
                 confirmDismiss: (_) async {
-                  await context
-                      .read<ExamResultCubit>()
-                      .doEvent(DeleteResultEvent(result.attemptId));
+                  await context.read<ExamResultCubit>().doEvent(
+                    DeleteResultEvent(result.attemptId),
+                  );
 
                   return true;
                 },
 
                 child: GestureDetector(
                   onTap: () {
-                    context.push(
-                      RoutePaths.answers,
-                      extra: result,
-                    );
+                    context.push(RoutePaths.answers, extra: result);
                   },
                   child: ResultExamCard(
                     title: exam.title,
                     duration: exam.duration,
                     questionCount: exam.numberOfQuestions,
-                    correctAnswers: correct,
+                    correctAnswers: item.correctAnswers,
                     image: ImageApp.profit,
                   ),
                 ),
               );
-              },
+            },
           );
         },
       ),

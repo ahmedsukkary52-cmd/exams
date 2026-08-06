@@ -14,38 +14,60 @@ import '../mappers/questions_response_mapper.dart';
 class ExamsRepoImpl implements ExamsRepo {
   final ExamsRemoteDataSource _remoteDataSource;
   ExamsRepoImpl(this._remoteDataSource);
-  
-  @override
-  Future<ApiResult<ExamsResponseEntity>> getAllExams({required int page, required int limit}) {
-    return safeCall(() async {
-        final response = await _remoteDataSource.getAllExams(page:page, limit: limit);
-        return Success(response.toEntity());
-      },
-    );
-  }
 
   @override
-  Future<ApiResult<SubjectsResponseEntity>> getSubjects({required int page, required int limit}) {
+  Future<ApiResult<ExamsResponseEntity>> getAllExams({
+    required int page,
+    required int limit,
+  }) {
     return safeCall(() async {
-        final response = await _remoteDataSource.getSubjects(page: page, limit: limit);
-        return Success(response.toEntity());
-      },
-    );
-  }
-
-  @override
-  Future<ApiResult<ExamsResponseEntity>> getExamsBySubject({required String subjectId, required int page, required int limit}) {
-    return safeCall(() async {
-      final response = await _remoteDataSource.getExamsBySubject(subjectId: subjectId, page: page, limit: limit);
+      final response = await _remoteDataSource.getAllExams(
+        page: page,
+        limit: limit,
+      );
       return Success(response.toEntity());
-    },);
+    });
   }
 
   @override
-  Future<ApiResult<QuestionsResponseEntity>> getQuestionsByExam({required String examId}) {
+  Future<ApiResult<SubjectsResponseEntity>> getSubjects({
+    required int page,
+    required int limit,
+  }) {
     return safeCall(() async {
-      final response = await _remoteDataSource.getQuestionsByExam(examId: examId);
+      final response = await _remoteDataSource.getSubjects(
+        page: page,
+        limit: limit,
+      );
       return Success(response.toEntity());
-    },);
+    });
+  }
+
+  @override
+  Future<ApiResult<ExamsResponseEntity>> getExamsBySubject({
+    required String subjectId,
+    required int page,
+    required int limit,
+  }) {
+    return safeCall(() async {
+      final response = await _remoteDataSource.getExamsBySubject(
+        subjectId: subjectId,
+        page: page,
+        limit: limit,
+      );
+      return Success(response.toEntity());
+    });
+  }
+
+  @override
+  Future<ApiResult<QuestionsResponseEntity>> getQuestionsByExam({
+    required String examId,
+  }) {
+    return safeCall(() async {
+      final response = await _remoteDataSource.getQuestionsByExam(
+        examId: examId,
+      );
+      return Success(response.toEntity());
+    });
   }
 }

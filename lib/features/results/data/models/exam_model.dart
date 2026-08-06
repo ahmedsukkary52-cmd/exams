@@ -1,8 +1,9 @@
+import 'package:exams/core/storage/hive_type_ids.dart';
 import 'package:hive_ce/hive.dart';
 
 part 'exam_model.g.dart';
 
-@HiveType(typeId: 4)
+@HiveType(typeId: HiveTypeIds.exam)
 class ExamModel {
   @HiveField(0)
   final String id;

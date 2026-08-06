@@ -1,10 +1,11 @@
+import 'package:exams/core/storage/hive_type_ids.dart';
 import 'package:hive_ce/hive.dart';
 
 import 'question_model.dart';
 
 part 'exam_result_model.g.dart';
 
-@HiveType(typeId: 0)
+@HiveType(typeId: HiveTypeIds.examResult)
 class ExamResultModel {
   @HiveField(0)
   final String attemptId;

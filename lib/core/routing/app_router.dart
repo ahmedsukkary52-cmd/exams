@@ -68,8 +68,12 @@ GoRouter appRouter(String initialLocation) {
           final exam = state.extra as ExamEntity;
           return MultiBlocProvider(
             providers: [
-              BlocProvider(create: (context) => getIt<ExamsCubit>()..doEvent(GetQuestionsByExamsEvent(exam.id))),
-              BlocProvider(create: (context) => getIt<ExamResultCubit>())
+              BlocProvider(
+                create: (context) =>
+                    getIt<ExamsCubit>()
+                      ..doEvent(GetQuestionsByExamsEvent(exam.id)),
+              ),
+              BlocProvider(create: (context) => getIt<ExamResultCubit>()),
             ],
             child: ExamSessionPage(exam: exam),
           );
@@ -80,9 +84,7 @@ GoRouter appRouter(String initialLocation) {
         builder: (context, state) {
           final result = state.extra as ExamResultEntity;
 
-          return ExamScorePage(
-            result: result,
-          );
+          return ExamScorePage(result: result);
         },
       ),
       GoRoute(
@@ -90,9 +92,7 @@ GoRouter appRouter(String initialLocation) {
         path: RoutePaths.answers,
         builder: (context, state) {
           final args = state.extra as ExamResultEntity;
-          return AnswersPage(
-            result: args,
-          );
+          return AnswersPage(result: args);
         },
       ),
       GoRoute(
@@ -101,9 +101,12 @@ GoRouter appRouter(String initialLocation) {
         builder: (context, state) {
           final subject = state.extra as SubjectEntity;
           return BlocProvider(
-            create: (_) => getIt<ExamsCubit>()..doEvent(GetExamsBySubjectEvent(subject.id)),
-            child: SubjectDetailsPage(subject: subject));
-          },
+            create: (_) =>
+                getIt<ExamsCubit>()
+                  ..doEvent(GetExamsBySubjectEvent(subject.id)),
+            child: SubjectDetailsPage(subject: subject),
+          );
+        },
       ),
       ShellRoute(
         builder: (context, state, child) {
@@ -121,7 +124,7 @@ GoRouter appRouter(String initialLocation) {
             path: RoutePaths.results,
             builder: (context, state) {
               return ResultsPage();
-            }
+            },
           ),
           GoRoute(
             path: RoutePaths.profile,

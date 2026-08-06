@@ -1,3 +1,5 @@
+import 'package:exams/features/results/data/models/exam_result_item.dart';
+import 'package:exams/features/results/domain/usecases/calculate_exam_score_use_case.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import '../../domain/usecases/clear_exam_history_use_case.dart';
@@ -13,13 +15,15 @@ class ExamResultCubit extends Cubit<ExamResultState> {
   final GetExamResultsUseCase _getExamResultsUseCase;
   final DeleteExamResultUseCase _deleteExamResultUseCase;
   final ClearExamHistoryUseCase _clearExamHistoryUseCase;
+  final CalculateExamScoreUseCase _calculateExamScoreUseCase;
 
   ExamResultCubit(
-      this._saveExamResultUseCase,
-      this._getExamResultsUseCase,
-      this._deleteExamResultUseCase,
-      this._clearExamHistoryUseCase,
-      ) : super(const ExamResultState());
+    this._saveExamResultUseCase,
+    this._getExamResultsUseCase,
+    this._deleteExamResultUseCase,
+    this._clearExamHistoryUseCase,
+    this._calculateExamScoreUseCase,
+  ) : super(const ExamResultState());
 
   Future<void> doEvent(ExamResultEvent event) async {
     switch (event) {
@@ -44,7 +48,16 @@ class ExamResultCubit extends Cubit<ExamResultState> {
   Future<void> _loadHistory() async {
     emit(state.copyWith(isLoading: true));
 
-    final history = await _getExamResultsUseCase();
+    final results = await _getExamResultsUseCase();
+
+    final history = results
+        .map(
+          (result) => ExamResultItem(
+            result: result,
+            correctAnswers: _calculateExamScoreUseCase(result),
+          ),
+        )
+        .toList();
 
     emit(state.copyWith(history: history, isLoading: false));
   }
@@ -54,14 +67,18 @@ class ExamResultCubit extends Cubit<ExamResultState> {
 
     await _saveExamResultUseCase(event.result);
 
-    final history = await _getExamResultsUseCase();
+    final results = await _getExamResultsUseCase();
 
-    emit(
-      state.copyWith(
-        history: history,
-        isSaving: false,
-      ),
-    );
+    final history = results
+        .map(
+          (result) => ExamResultItem(
+            result: result,
+            correctAnswers: _calculateExamScoreUseCase(result),
+          ),
+        )
+        .toList();
+
+    emit(state.copyWith(history: history, isSaving: false));
   }
 
   Future<void> _deleteResult(DeleteResultEvent event) async {
@@ -69,14 +86,18 @@ class ExamResultCubit extends Cubit<ExamResultState> {
 
     await _deleteExamResultUseCase(event.attemptId);
 
-    final history = await _getExamResultsUseCase();
+    final results = await _getExamResultsUseCase();
 
-    emit(
-      state.copyWith(
-        history: history,
-        isDeleting: false,
-      ),
-    );
+    final history = results
+        .map(
+          (result) => ExamResultItem(
+            result: result,
+            correctAnswers: _calculateExamScoreUseCase(result),
+          ),
+        )
+        .toList();
+
+    emit(state.copyWith(history: history, isDeleting: false));
   }
 
   Future<void> _clearHistory() async {

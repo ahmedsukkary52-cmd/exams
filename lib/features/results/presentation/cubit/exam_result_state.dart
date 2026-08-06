@@ -1,7 +1,10 @@
+import 'package:equatable/equatable.dart';
+import 'package:exams/features/results/data/models/exam_result_item.dart';
+
 import '../../domain/entities/exam_result_entity.dart';
 
-class ExamResultState {
-  final List<ExamResultEntity> history;
+class ExamResultState extends Equatable {
+  final List<ExamResultItem> history;
 
   final bool isLoading;
   final bool isSaving;
@@ -19,7 +22,7 @@ class ExamResultState {
   });
 
   ExamResultState copyWith({
-    List<ExamResultEntity>? history,
+    List<ExamResultItem>? history,
     bool? isLoading,
     bool? isSaving,
     bool? isDeleting,
@@ -35,4 +38,14 @@ class ExamResultState {
       errorMessage: errorMessage ?? this.errorMessage,
     );
   }
+
+  @override
+  List<Object?> get props => [
+    history,
+    isLoading,
+    isSaving,
+    isDeleting,
+    isClearing,
+    errorMessage,
+  ];
 }

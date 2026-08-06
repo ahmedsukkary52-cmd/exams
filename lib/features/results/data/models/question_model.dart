@@ -1,3 +1,4 @@
+import 'package:exams/core/storage/hive_type_ids.dart';
 import 'package:hive_ce/hive.dart';
 
 import 'answer_model.dart';
@@ -6,7 +7,7 @@ import 'subject_model.dart';
 
 part 'question_model.g.dart';
 
-@HiveType(typeId: 1)
+@HiveType(typeId: HiveTypeIds.question)
 class QuestionModel {
   @HiveField(0)
   final String id;

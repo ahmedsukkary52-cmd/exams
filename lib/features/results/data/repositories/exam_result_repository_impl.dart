@@ -4,7 +4,7 @@ import '../../domain/repositories/exam_result_repository.dart';
 import '../datasources/exam_result_local_data_source.dart';
 import '../mapper/exam_result_mapper.dart';
 
-@LazySingleton(as: ExamResultRepository)
+@Injectable(as: ExamResultRepository)
 class ExamResultRepositoryImpl implements ExamResultRepository {
   final ExamResultLocalDataSource _localDataSource;
 
@@ -24,7 +24,7 @@ class ExamResultRepositoryImpl implements ExamResultRepository {
 
   @override
   Future<void> deleteExamResult(String attemptId) async {
-    await _localDataSource.deleteExamResult(attemptId,);
+    await _localDataSource.deleteExamResult(attemptId);
   }
 
   @override
