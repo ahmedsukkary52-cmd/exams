@@ -8,6 +8,7 @@ import 'package:retrofit/retrofit.dart';
 
 import '../../../features/auth/data/models/request/login/signup_request_dto.dart';
 import '../../../features/auth/data/models/response/auth_response/auth_response_dto.dart';
+import '../../../features/profile/data/models/response/profile_data_response_dto.dart';
 import '../api_constants.dart';
 
 part 'api_services.g.dart';
@@ -21,6 +22,9 @@ abstract class ApiServices {
 
   @POST(ApiEndpoints.signin)
   Future<AuthResponseDto> signIn(@Body() SignInRequestDto body);
+
+  @GET(ApiEndpoints.getUserInfo)
+  Future<ProfileDataResponseDto> getProfileData();
 
   @GET(ApiEndpoints.getAllExams)
   Future<ExamsResponseDto> getAllExams({

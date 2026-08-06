@@ -28,7 +28,7 @@ Future<void> main() async {
 class MyApp extends StatelessWidget {
   final String initialLocation;
 
-  const MyApp({super.key, this.initialLocation = RoutePaths.login});
+  const MyApp({super.key, required this.initialLocation});
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +39,7 @@ class MyApp extends StatelessWidget {
       builder: (context, child) {
         return MaterialApp.router(
           debugShowCheckedModeBanner: false,
-          routerConfig: appRouter(RoutePaths.login),
+          routerConfig: appRouter(initialLocation),
         );
       },
     );
