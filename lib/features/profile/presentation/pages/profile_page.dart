@@ -1,19 +1,21 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:exams/features/auth/domain/entities/response/user_entity.dart';
+import 'package:exams/features/profile/presentation/widgets/profile_form.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/base/resources.dart';
 import '../../../../core/di/di.dart';
 import '../../../../core/theme/theme_app.dart';
-import '../../../../core/validators/validators_app.dart';
-import '../../../../core/widgets/app_elevated_button.dart';
-import '../../../../core/widgets/app_text_form_field.dart';
+import '../../domain/entities/request/update_profile_request.dart';
 import '../cubit/profile_cubit.dart';
 import '../cubit/profile_event.dart';
 import '../cubit/profile_state.dart';
 import '../cubit/profile_ui_event.dart';
+import '../widgets/profile_image_picker_bottom_sheet.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -31,6 +33,50 @@ class _ProfilePageState extends State<ProfilePage> {
   String _originalLastName = "";
   String _originalEmail = "";
   String _originalPhone = "";
+
+  void _fillForm(UserEntity? user) {
+    _originalUserName = user?.username ?? "";
+    _originalFirstName = user?.firstName ?? "";
+    _originalLastName = user?.lastName ?? "";
+    _originalEmail = user?.email ?? "";
+    _originalPhone = user?.phone ?? "";
+
+    userNameController.text = _originalUserName;
+    firstNameController.text = _originalFirstName;
+    lastNameController.text = _originalLastName;
+    emailController.text = _originalEmail;
+    phoneController.text = _originalPhone;
+  }
+
+  void _onUpdatePressed() {
+    if (!_formKey.currentState!.validate()) return;
+
+    cubit.doIntent(
+      UpdateProfilePressed(
+        UpdateProfileRequest(
+          username: userNameController.text.trim(),
+          firstName: firstNameController.text.trim(),
+          lastName: lastNameController.text.trim(),
+          email: emailController.text.trim(),
+          phone: phoneController.text.trim(),
+        ),
+      ),
+    );
+  }
+
+  void _showError(String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _showProfileUpdated() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text("Profile updated successfully"),
+      ),
+    );
+  }
 
   void _onFormChanged() {
     final hasChanges =
@@ -59,6 +105,70 @@ class _ProfilePageState extends State<ProfilePage> {
     phoneController.removeListener(_onFormChanged);
   }
 
+  void _loadProfile() {
+    cubit.doIntent(LoadProfileData());
+  }
+
+  void _initializeUiEvents() {
+    _subscription = cubit.uiEvents.listen((event) {
+      switch (event) {
+        case ProfileLoaded():
+          _removeListeners();
+
+          final user = event.data.user;
+
+          _fillForm(user);
+
+          _addListeners();
+
+          cubit.doIntent(ProfileFormChanged(false));
+
+        case ShowProfileError():
+          _showError(event.message);
+
+        case ProfileUpdated():
+          _removeListeners();
+          _fillForm(event.data.user);
+          _addListeners();
+          _showProfileUpdated();
+      }
+    });
+  }
+
+  Future<void> _pickImage(ImageSource source) async {
+    final picker = ImagePicker();
+
+    final image = await picker.pickImage(
+      source: source,
+      imageQuality: 80,
+    );
+
+    if (image == null) return;
+
+    cubit.doIntent(
+      ProfileImageChanged(
+        File(image.path),
+      ),
+    );
+  }
+
+  void _showImagePickerBottomSheet() {
+    showModalBottomSheet(
+      context: context,
+      builder: (_) =>
+          ProfileImagePickerBottomSheet(
+            onCameraTap: () async {
+              Navigator.pop(context);
+              await _pickImage(ImageSource.camera);
+            },
+            onGalleryTap: () async {
+              Navigator.pop(context);
+              await _pickImage(ImageSource.gallery);
+            },
+          ),
+    );
+  }
+
   final userNameController = TextEditingController();
   final firstNameController = TextEditingController();
   final lastNameController = TextEditingController();
@@ -72,37 +182,8 @@ class _ProfilePageState extends State<ProfilePage> {
     super.initState();
 
     _addListeners();
-    _subscription = cubit.uiEvents.listen((event) {
-      switch (event) {
-        case ProfileLoaded():
-          _removeListeners();
-
-          final user = event.data.user;
-
-          _originalUserName = user?.username ?? "";
-          _originalFirstName = user?.firstName ?? "";
-          _originalLastName = user?.lastName ?? "";
-          _originalEmail = user?.email ?? "";
-          _originalPhone = user?.phone ?? "";
-
-          userNameController.text = _originalUserName;
-          firstNameController.text = _originalFirstName;
-          lastNameController.text = _originalLastName;
-          emailController.text = _originalEmail;
-          phoneController.text = _originalPhone;
-
-          _addListeners();
-
-          cubit.doIntent(ProfileFormChanged(false));
-
-        case ShowProfileError():
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(event.message)));
-      }
-    });
-
-    cubit.doIntent(LoadProfileData());
+    _initializeUiEvents();
+    _loadProfile();
   }
 
   @override
@@ -122,119 +203,39 @@ class _ProfilePageState extends State<ProfilePage> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider.value(
-      value: cubit,
-      child: BlocBuilder<ProfileCubit, ProfileState>(
-        builder: (context, state) {
-          if (state.profileData.status == ResourceStatus.loading) {
-            return const Scaffold(
-              body: Center(child: CircularProgressIndicator()),
+    return BlocProvider(
+      create: (context) => cubit,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text('Profile', style: ThemeApp.text.medium20black),
+        ),
+        body: BlocBuilder<ProfileCubit, ProfileState>(
+          buildWhen: (previous, current) {
+            return previous.profileData.status != current.profileData.status ||
+                previous.hasChanges != current.hasChanges ||
+                previous.isUpdating != current.isUpdating ||
+                previous.profileImage != current.profileImage;
+          },
+          builder: (context, state) {
+            if (state.profileData.status == ResourceStatus.loading) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            return ProfileForm(
+              formKey: _formKey,
+              userNameController: userNameController,
+              firstNameController: firstNameController,
+              lastNameController: lastNameController,
+              emailController: emailController,
+              phoneController: phoneController,
+              hasChanges: state.hasChanges,
+              onChangePassword: () {},
+              onChangeImage: _showImagePickerBottomSheet,
+              isUpdating: state.isUpdating,
+              onUpdate: _onUpdatePressed,
+              imageFile: state.profileImage,
             );
-          }
-          return Scaffold(
-            appBar: AppBar(
-              title: Text('Profile', style: ThemeApp.text.medium20black),
-            ),
-            body: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
-              child: Form(
-                key: _formKey,
-                autovalidateMode: AutovalidateMode.disabled,
-                child: Column(
-                  spacing: 24.h,
-                  children: [
-                    Stack(
-                      alignment: Alignment.bottomRight,
-                      children: [
-                        CircleAvatar(
-                          backgroundColor: ThemeApp.colors.primary.shade100,
-                          radius: 55,
-                          child: Icon(
-                            Icons.person_rounded,
-                            size: 55,
-                            color: ThemeApp.colors.whiteColor,
-                          ),
-                        ),
-                        GestureDetector(
-                          child: Container(
-                            padding: EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(10.r),
-                              color: ThemeApp.colors.primary.shade400,
-                            ),
-                            child: Icon(
-                              Icons.camera_alt,
-                              size: 20,
-                              color: ThemeApp.colors.whiteColor,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    AppTextFormField(
-                      controller: userNameController,
-                      label: "User Name",
-                      hint: "Enter your user name",
-                      validator: ValidatorsApp.validateUserName,
-                    ),
-
-                    Row(
-                      spacing: 18.w,
-                      children: [
-                        Expanded(
-                          child: AppTextFormField(
-                            controller: firstNameController,
-                            label: "First Name",
-                            hint: "Enter first name",
-                            validator: ValidatorsApp.validateFirstName,
-                          ),
-                        ),
-                        Expanded(
-                          child: AppTextFormField(
-                            controller: lastNameController,
-                            label: "Last Name",
-                            hint: "Enter last name",
-                            validator: ValidatorsApp.validateLastName,
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    AppTextFormField(
-                      controller: emailController,
-                      label: "Email",
-                      hint: "Enter your email",
-                      keyboardType: TextInputType.emailAddress,
-                      validator: ValidatorsApp.validateEmail,
-                    ),
-                    AppTextFormField(
-                      label: "Password",
-                      hint: "Enter password",
-                      readOnly: true,
-                      initialValue: "**********",
-                    ),
-                    AppTextFormField(
-                      controller: phoneController,
-                      label: "Phone",
-                      hint: "Enter your phone",
-                      keyboardType: TextInputType.phone,
-                      validator: ValidatorsApp.validatePhoneNumber,
-                    ),
-                    SizedBox(),
-                    AppElevatedButton(
-                      text: "Update",
-                      onPressed: state.hasChanges
-                          ? () {
-                              // todo: Update
-                            }
-                          : null,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
+          },
+        ),
       ),
     );
   }
