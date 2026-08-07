@@ -31,7 +31,7 @@ class _SubjectDetailsPageState extends State<SubjectDetailsPage> {
     if(!_scrollController.hasClients) return;
     final position = _scrollController.position;
 
-    if (position.extentAfter > 200) {
+    if (position.extentAfter < 200) {
       examsCubit.doEvent(LoadMoreExamsBySubjectEvent(widget.subject.id));
     }
   }
