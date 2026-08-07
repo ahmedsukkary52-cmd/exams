@@ -1,16 +1,19 @@
-import 'package:exams/core/arguments/exam_score_args.dart';
 import 'package:exams/core/base/resources.dart';
+import 'package:exams/features/results/domain/entities/exam_result_entity.dart';
 import 'package:exams/core/routing/route_paths.dart';
 import 'package:exams/core/theme/image_app.dart';
 import 'package:exams/core/widgets/app_elevated_button.dart';
 import 'package:exams/features/exam/presentation/cubit/exams_cubit.dart';
 import 'package:exams/features/exam/presentation/cubit/exams_state.dart';
+import 'package:exams/features/results/presentation/cubit/exam_result_events.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:uuid/uuid.dart';
 import '../../../../core/enums/question_type.dart';
 import '../../../../core/theme/theme_app.dart';
+import '../../../results/presentation/cubit/exam_result_cubit.dart';
 import '../../domain/entities/answer_entity.dart';
 import '../../domain/entities/exam_entity.dart';
 import '../../domain/entities/question_entity.dart';
@@ -79,16 +82,21 @@ class _ExamSessionPageState extends State<ExamSessionPage> {
           ),
           AppElevatedButton(
             text: 'Submit',
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(context);
 
-              context.push(
-                RoutePaths.examScore,
-                extra: ExamScoreArgs(
-                  questions: _questions,
-                  selectedAnswers: selectedAnswers,
-                ),
+              final result = ExamResultEntity(
+                attemptId: const Uuid().v4(),
+                submittedAt: DateTime.now(),
+                questions: _questions,
+                selectedAnswers: selectedAnswers,
               );
+
+              await context.read<ExamResultCubit>().doEvent(SaveResultEvent(result));
+
+              if (!context.mounted) return;
+
+              context.go(RoutePaths.examScore, extra: result);
             },
           ),
         ],
@@ -150,13 +158,21 @@ class _ExamSessionPageState extends State<ExamSessionPage> {
                 width: double.infinity,
                 child: AppElevatedButton(
 
-                  onPressed: () {
+                  onPressed: () async {
                     Navigator.of(context).pop();
 
-                    context.push(RoutePaths.examScore, extra: ExamScoreArgs(
-                        questions: _questions,
-                        selectedAnswers: selectedAnswers)
+                    final result = ExamResultEntity(
+                      attemptId: const Uuid().v4(),
+                      submittedAt: DateTime.now(),
+                      questions: _questions,
+                      selectedAnswers: selectedAnswers,
                     );
+
+                    await context.read<ExamResultCubit>().doEvent(SaveResultEvent(result));
+
+                    if (!context.mounted) return;
+
+                    context.go(RoutePaths.examScore, extra: result);
                   },
                   text: 'View score',
                 ),

@@ -1,14 +1,16 @@
 import 'package:exams/core/routing/app_router.dart';
 import 'package:exams/core/storage/app_preferences.dart';
+import 'package:exams/core/storage/hive_registrar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
 import 'core/di/di.dart';
 import 'core/routing/route_paths.dart';
 import 'core/storage/token_storage.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  await HiveRegistrar.registerAdapters();
 
   await configureDependencies();
 
@@ -20,7 +22,7 @@ Future<void> main() async {
 
   final initialLocation = rememberMe && token != null
       ? RoutePaths.explore
-    : RoutePaths.login;
+      : RoutePaths.login;
 
   runApp(MyApp(initialLocation: initialLocation));
 }
