@@ -1,7 +1,7 @@
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/network/api_result.dart';
-import '../entities/profile_data_response.dart';
+import '../entities/response/profile_data_response.dart';
 import '../repositories/profile_repository.dart';
 
 @injectable
